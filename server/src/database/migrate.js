@@ -22,6 +22,7 @@ async function runMigration() {
       user: env.DB.USER,
       password: env.DB.PASSWORD,
       multipleStatements: true,
+      connectTimeout: 20000,
       allowPublicKeyRetrieval: env.DB.ALLOW_PUBLIC_KEY_RETRIEVAL,
       ...(env.DB.SSL ? { ssl: buildSslOptions() } : {}),
     });

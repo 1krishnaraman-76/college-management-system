@@ -26,6 +26,7 @@ export const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: env.DB.CONNECTION_LIMIT,
   queueLimit: 0,
+  connectTimeout: 20000,
   timezone: "Z",
   allowPublicKeyRetrieval: env.DB.ALLOW_PUBLIC_KEY_RETRIEVAL,
   ...(env.DB.SSL ? { ssl: buildSslOptions() } : {}),
