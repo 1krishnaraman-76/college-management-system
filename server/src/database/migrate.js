@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import mysql from "mysql2/promise";
+import { buildSslOptions } from "../config/db.js";
 import { env } from "../config/env.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -22,11 +23,19 @@ async function runMigration() {
       password: env.DB.PASSWORD,
       multipleStatements: true,
       allowPublicKeyRetrieval: env.DB.ALLOW_PUBLIC_KEY_RETRIEVAL,
+      ...(env.DB.SSL ? { ssl: buildSslOptions() } : {}),
     });
 
-    await connection.query(
-      `CREATE DATABASE IF NOT EXISTS \`${env.DB.NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
-    );
+    try {
+      await connection.query(
+        `CREATE DATABASE IF NOT EXISTS \`${env.DB.NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+      );
+    } catch (createErr) {
+      // Managed cloud databases (e.g. Aiven defaultdb) pre-create the database
+      if (createErr.code !== "ER_DBACCESS_DENIED_ERROR") {
+        throw createErr;
+      }
+    }
     await connection.query(`USE \`${env.DB.NAME}\``);
     await connection.query(schemaSql);
 

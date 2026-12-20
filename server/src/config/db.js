@@ -1,6 +1,19 @@
 import mysql from "mysql2/promise";
 import { env } from "./env.js";
 
+export function buildSslOptions() {
+  if (!env.DB.SSL) return undefined;
+  if (env.DB.SSL_CA) {
+    return {
+      ca: env.DB.SSL_CA,
+      rejectUnauthorized: true,
+    };
+  }
+  return {
+    rejectUnauthorized: env.DB.SSL_REJECT_UNAUTHORIZED,
+  };
+}
+
 /**
  * Shared MySQL connection pool using parameterized queries to prevent SQL injection.
  */
@@ -15,6 +28,7 @@ export const pool = mysql.createPool({
   queueLimit: 0,
   timezone: "Z",
   allowPublicKeyRetrieval: env.DB.ALLOW_PUBLIC_KEY_RETRIEVAL,
+  ...(env.DB.SSL ? { ssl: buildSslOptions() } : {}),
 });
 
 /**

@@ -24,6 +24,11 @@ export const env = {
       process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL !== undefined
         ? process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === "true"
         : (process.env.NODE_ENV || "development") !== "production",
+    SSL: process.env.DB_SSL === "true",
+    SSL_CA: process.env.DB_SSL_CA
+      ? process.env.DB_SSL_CA.replace(/\\n/g, "\n")
+      : undefined,
+    SSL_REJECT_UNAUTHORIZED: process.env.DB_SSL_REJECT_UNAUTHORIZED === "true",
   },
   JWT: {
     SECRET: process.env.JWT_SECRET || "dev_only_change_me_in_server_env_64_chars_minimum",
